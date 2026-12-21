@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: booking-service
+
+  datasource:
+    url: ${INVENTORY_DB_URL:jdbc:postgresql://localhost:5432/booking_db}
+    username: ${INVENTORY_DB_USERNAME:postgres}
+    password: ${INVENTORY_DB_PASSWORD:123456}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: ${INVENTORY_SERVICE_PORT:8082}
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      circuitBreakerFindById:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+
+  retry:
+    instances:
+      retryFindById:
+        max-attempts: 3
+        wait-duration: 1s
+        fail-after-max-attempts: true
+
+  ratelimiter:
+    instances:
+      rateLimiterFindById:
+        limit-for-period: 3
+        limit-refresh-period: 10s
+        timeout-duration: 0s
